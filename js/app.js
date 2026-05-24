@@ -327,7 +327,60 @@
         localStorage.setItem('hbSettings', JSON.stringify(s));
     }
 
-    function callDeepSeek(messages, onDone, onError) {
+    var sessionUsage = 0;
+
+    function recordUsage(type, usage) {
+        sessionUsage++;
+        var history = [];
+        try { history = JSON.parse(localStorage.getItem('hbUsageHistory') || '[]'); } catch (e) { history = []; }
+        var total = parseInt(localStorage.getItem('hbUsageTotal') || '0') + 1;
+        var totalTokens = parseInt(localStorage.getItem('hbUsageTokens') || '0');
+        var tokens = 0;
+        if (usage) {
+            tokens = (usage.prompt_tokens || 0) + (usage.completion_tokens || 0);
+            totalTokens += tokens;
+        }
+        history.unshift({ type: type, time: new Date().toLocaleString(), tokens: tokens });
+        if (history.length > 50) history = history.slice(0, 50);
+        localStorage.setItem('hbUsageHistory', JSON.stringify(history));
+        localStorage.setItem('hbUsageTotal', total.toString());
+        localStorage.setItem('hbUsageTokens', totalTokens.toString());
+    }
+
+    function updateUsageUI() {
+        var countEl = document.getElementById('usageCount');
+        var totalEl = document.getElementById('usageTotal');
+        var balanceEl = document.getElementById('usageBalance');
+        var historyEl = document.getElementById('usageHistory');
+        if (countEl) countEl.textContent = sessionUsage + ' 次';
+        var total = parseInt(localStorage.getItem('hbUsageTotal') || '0');
+        var totalTokens = parseInt(localStorage.getItem('hbUsageTokens') || '0');
+        if (totalEl) totalEl.textContent = total + ' 次';
+        if (balanceEl) {
+            var approxCost = (totalTokens / 1000000 * 1).toFixed(4);
+            balanceEl.textContent = totalTokens > 0 ? ('约' + totalTokens + ' tokens') : '--';
+        }
+        if (historyEl) {
+            var history = [];
+            try { history = JSON.parse(localStorage.getItem('hbUsageHistory') || '[]'); } catch (e) {}
+            if (history.length === 0) {
+                historyEl.innerHTML = '<div style="text-align:center;color:var(--text-light);font-size:13px;padding:12px;">暂无使用记录</div>';
+            } else {
+                var html = '';
+                history.slice(0, 10).forEach(function (item) {
+                    var typeLabel = item.type === 'generate' ? '🤖 AI生成' : '🔥 热门搜索';
+                    html += '<div class="usage-history-item">';
+                    html += '<span class="usage-history-type">' + typeLabel + '</span>';
+                    html += '<span class="usage-history-tokens">' + (item.tokens || '--') + ' tokens</span>';
+                    html += '<span class="usage-history-time">' + item.time + '</span>';
+                    html += '</div>';
+                });
+                historyEl.innerHTML = html;
+            }
+        }
+    }
+
+    function callDeepSeek(messages, onDone, onError, usageType) {
         var s = getSettings();
         if (!s.apiKey) {
             onError('请先在设置中配置 DeepSeek API Key');
@@ -344,6 +397,7 @@
                 try {
                     var data = JSON.parse(xhr.responseText);
                     var content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+                    recordUsage(usageType || 'generate', data.usage);
                     if (content) { onDone(content); } else { onError('AI返回内容为空'); }
                 } catch (e) { onError('解析AI响应失败'); }
             } else {
@@ -525,7 +579,7 @@
             } else {
                 grid.innerHTML = '<div class="hot-loading">搜索失败: ' + errMsg + '</div>';
             }
-        });
+        }, 'search');
     }
 
     function renderHotAICards(designs, keyword) {
@@ -564,6 +618,7 @@
             var status = document.getElementById('apiKeyStatus');
             status.textContent = s.apiKey ? '✅ API Key已配置' : '⚠️ 未配置API Key，AI功能将不可用';
             status.className = 'settings-status ' + (s.apiKey ? 'ok' : 'err');
+            updateUsageUI();
             settingsModal.classList.add('show');
         });
         document.getElementById('btnCloseSettings').addEventListener('click', function () {
@@ -698,9 +753,23 @@
             openEditor(null);
         });
 
-        document.getElementById('qaMyDesigns').addEventListener('click', function () {
-            alert('我的设计功能即将上线，敬请期待！');
+        var tutorialModal = document.getElementById('tutorialModal');
+
+        function showTutorial() {
+            tutorialModal.classList.add('show');
+        }
+
+        document.getElementById('qaTutorial').addEventListener('click', showTutorial);
+        document.getElementById('btnCloseTutorial').addEventListener('click', function () {
+            tutorialModal.classList.remove('show');
         });
+        document.getElementById('btnEditorHelp').addEventListener('click', showTutorial);
+
+        var firstVisit = localStorage.getItem('hbVisited');
+        if (!firstVisit) {
+            localStorage.setItem('hbVisited', '1');
+            setTimeout(showTutorial, 500);
+        }
     }
 
     function init() {

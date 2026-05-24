@@ -1574,3 +1574,172 @@ html, body {
     cursor: pointer;
     white-space: nowrap;
 }
+
+.usage-stats {
+    display: flex;
+    gap: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.usage-stat-item {
+    flex: 1;
+    text-align: center;
+    padding: 12px 8px;
+    background: var(--surface);
+}
+
+.usage-stat-item:not(:last-child) {
+    border-right: 1px solid var(--border);
+}
+
+.usage-stat-label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-light);
+    margin-bottom: 4px;
+}
+
+.usage-stat-value {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.usage-history {
+    margin-top: 12px;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.usage-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.usage-history-type {
+    color: var(--text-primary);
+}
+
+.usage-history-time {
+    color: var(--text-light);
+    font-size: 11px;
+}
+
+.usage-history-tokens {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.tutorial-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.tutorial-step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.tutorial-step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.tutorial-step-content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.tutorial-step-content p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+.tutorial-tips {
+    margin-top: 20px;
+    padding: 16px;
+    background: rgba(79,70,229,0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(79,70,229,0.15);
+}
+
+.tutorial-tips h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.tutorial-tips ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.tutorial-tips li {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    padding-left: 16px;
+    position: relative;
+}
+
+.tutorial-tips li::before {
+    content: '•';
+    position: absolute;
+    left: 2px;
+    color: var(--primary);
+    font-weight: bold;
+}
+
+.modal-tutorial .modal-body {
+    max-height: 75vh;
+    overflow-y: auto;
+}
+
+.first-use-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    margin: 0 16px 12px;
+    background: rgba(79,70,229,0.06);
+    border: 1px solid rgba(79,70,229,0.15);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.first-use-banner span {
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 500;
+}
+
+.first-use-banner .close-banner {
+    margin-left: auto;
+    color: var(--text-light);
+    font-size: 18px;
+    cursor: pointer;
+}
