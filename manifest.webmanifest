@@ -1,0 +1,18 @@
+{
+    "name": "海报设计大师",
+    "short_name": "海报大师",
+    "description": "AI智能海报设计工具，输入描述一键生成专属海报",
+    "start_url": "/index.html",
+    "display": "standalone",
+    "orientation": "portrait",
+    "theme_color": "#6C5CE7",
+    "background_color": "#F0F2F5",
+    "icons": [
+        {
+            "src": "icons/icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}

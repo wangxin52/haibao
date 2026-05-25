@@ -257,7 +257,7 @@ var HBAI = (function () {
         };
     }
 
-    function generateWithLLM(text, style, colorChoice, onDone, onError) {
+    function _generateWithLLMCore(text, style, colorChoice, cacheKey, onDone, onError) {
         var scheme = getScheme(style, colorChoice);
         var schemeDesc = '背景:' + scheme.bg + ', 标题色:' + scheme.title + ', 副色:' + scheme.sub + ', 强调色:' + scheme.accent + ', 卡片背景:' + scheme.cardBg;
 
@@ -284,6 +284,7 @@ var HBAI = (function () {
             try {
                 var data = JSON.parse(jsonStr);
                 var tpl = buildTemplateFromAI(data, scheme);
+                if (cacheKey) HBCache.set(cacheKey, tpl, 'ai_generate');
                 onDone(tpl);
             } catch (e) {
                 var fallback = generateTemplate(text, style, colorChoice);
@@ -294,7 +295,22 @@ var HBAI = (function () {
         });
     }
 
-    function searchHotPosters(keyword, onResults, onError) {
+    function generateWithLLM(text, style, colorChoice, onDone, onError) {
+        var cacheKey = HBCache.makeGenKey(text, style, colorChoice);
+        HBCache.init().then(function () {
+            return HBCache.get(cacheKey);
+        }).then(function (cached) {
+            if (cached) {
+                onDone(cached);
+                return;
+            }
+            _generateWithLLMCore(text, style, colorChoice, cacheKey, onDone, onError);
+        }).catch(function () {
+            _generateWithLLMCore(text, style, colorChoice, null, onDone, onError);
+        });
+    }
+
+    function _searchHotPostersCore(keyword, cacheKey, onResults, onError) {
         var prompt = '你是一个海报设计专家。请根据关键词搜索并提供当前热门的海报设计灵感和模板信息。\n\n' +
             '搜索关键词: ' + keyword + '\n\n' +
             '请返回6个热门海报设计方案，严格按以下JSON格式(不要任何其他文字):\n' +
@@ -318,6 +334,7 @@ var HBAI = (function () {
             var jsonStr = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
             try {
                 var designs = JSON.parse(jsonStr);
+                if (cacheKey) HBCache.set(cacheKey, designs, 'ai_search');
                 onResults(designs);
             } catch (e) {
                 onError('AI搜索结果解析失败，请重试');
@@ -325,6 +342,21 @@ var HBAI = (function () {
         }, function (errMsg) {
             onError(errMsg);
         }, 'search');
+    }
+
+    function searchHotPosters(keyword, onResults, onError) {
+        var cacheKey = HBCache.makeSearchKey(keyword);
+        HBCache.init().then(function () {
+            return HBCache.get(cacheKey);
+        }).then(function (cached) {
+            if (cached) {
+                onResults(cached);
+                return;
+            }
+            _searchHotPostersCore(keyword, cacheKey, onResults, onError);
+        }).catch(function () {
+            _searchHotPostersCore(keyword, null, onResults, onError);
+        });
     }
 
     return {
